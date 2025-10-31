@@ -6,7 +6,7 @@ project(
 )
 
 # generate C headers for Rust modules
-foreach module : ['cfg']
+foreach module : ['cfg', 'view']
   custom_target(
     input: 'src/' + module + '.rs',
     output: module + '.h',
@@ -22,7 +22,7 @@ endforeach
 
 rustlib = static_library(
   'rustlib',
-  'src/cfg.rs',
+  'src/lib.rs',
   rust_abi: 'c',
   install: false
 )

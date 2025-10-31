@@ -1,15 +1,6 @@
-use std::ffi::{c_char, CStr, CString};
+use std::ffi::{c_char, CString};
 use std::sync::{LazyLock, RwLock};
-
-fn cstr(s: &str) -> CString {
-    return CString::new(s).unwrap();
-}
-
-fn dyn_cstr(s: *const c_char) -> CString {
-    unsafe {
-        return CStr::from_ptr(s).to_owned();
-    }
-}
+use util::{cstr, dyn_cstr};
 
 struct Cfg {
     foo: CString,
@@ -58,7 +49,7 @@ macro_rules! cfg_set_val {
 
 #[no_mangle]
 pub extern "C" fn cfg_get_foo() -> *const c_char {
-    return cfg_get_str!(foo);
+    cfg_get_str!(foo)
 }
 
 #[no_mangle]
@@ -68,7 +59,7 @@ pub extern "C" fn cfg_set_foo(val: *const c_char) {
 
 #[no_mangle]
 pub extern "C" fn cfg_get_bar() -> *const c_char {
-    return cfg_get_str!(bar);
+    cfg_get_str!(bar)
 }
 
 #[no_mangle]
@@ -78,7 +69,7 @@ pub extern "C" fn cfg_set_bar(val: *const c_char) {
 
 #[no_mangle]
 pub extern "C" fn cfg_get_x() -> i32 {
-    return cfg_get_val!(x);
+    cfg_get_val!(x)
 }
 
 #[no_mangle]
@@ -88,7 +79,7 @@ pub extern "C" fn cfg_set_x(val: i32) {
 
 #[no_mangle]
 pub extern "C" fn cfg_get_y() -> i32 {
-    return cfg_get_val!(y);
+    cfg_get_val!(y)
 }
 
 #[no_mangle]

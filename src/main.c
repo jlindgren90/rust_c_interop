@@ -1,4 +1,5 @@
 #include "cfg.h"
+#include "view.h"
 #include <stdio.h>
 
 int main(void)
@@ -14,5 +15,12 @@ int main(void)
     printf("Updated cfg: foo=[%s] bar=[%s] x=%d y=%d\n", cfg_get_foo(),
            cfg_get_bar(), cfg_get_x(), cfg_get_y());
 
+    View *v = view_new("Hello");
+    printf("Initial title: %s\n", view_get_title(v));
+
+    view_set_title(v, "World");
+    printf("Updated title: %s\n", view_get_title(v));
+
+    view_free(v);
     return 0;
 }
