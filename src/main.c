@@ -1,5 +1,5 @@
-#include "cfg.h"
-#include "view.h"
+#include "cfg_rs.h"
+#include "view_rs.h"
 #include <stdio.h>
 
 int main(void)

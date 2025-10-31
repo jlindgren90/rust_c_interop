@@ -9,7 +9,7 @@ project(
 foreach module : ['cfg', 'view']
   custom_target(
     input: 'src/' + module + '.rs',
-    output: module + '.h',
+    output: module + '_rs.h',
     command: [
       'cbindgen',
       '@INPUT@',
