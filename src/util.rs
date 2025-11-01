@@ -5,6 +5,9 @@ pub fn cstr(s: &str) -> CString {
 }
 
 pub fn dyn_cstr(s: *const c_char) -> CString {
+    if s.is_null() {
+        return cstr("");
+    }
     unsafe {
         return CStr::from_ptr(s).to_owned();
     }
