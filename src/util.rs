@@ -9,3 +9,23 @@ pub fn dyn_cstr(s: *const c_char) -> CString {
         return CStr::from_ptr(s).to_owned();
     }
 }
+
+#[macro_export]
+macro_rules! lazy_static {
+    ($name:ident, $type:ty, $default_val:expr, $read:ident, $write:ident) => {
+        static $name: std::sync::LazyLock<std::sync::RwLock<$type>> =
+            std::sync::LazyLock::new(|| std::sync::RwLock::new($default_val));
+
+        fn $read() -> std::sync::RwLockReadGuard<'static, $type> {
+            // This is intended for single-threaded code. Using try_read()
+            // so that we panic instead of deadlock in case of recursion.
+            $name.try_read().unwrap()
+        }
+
+        fn $write() -> std::sync::RwLockWriteGuard<'static, $type> {
+            // This is intended for single-threaded code. Using try_write()
+            // so that we panic instead of deadlock in case of recursion.
+            $name.try_write().unwrap()
+        }
+    };
+}
