@@ -4,16 +4,16 @@
 
 int main(void)
 {
-    printf("Initial cfg: foo=[%s] bar=[%s] x=%d y=%d\n", cfg_get_foo(),
-           cfg_get_bar(), cfg_get_x(), cfg_get_y());
+    printf("Initial cfg: foo=[%s] bar=[%s] x=%d y=%d\n", cfg_get_str(CfgFoo),
+           cfg_get_str(CfgBar), cfg_get_int(CfgX), cfg_get_int(CfgY));
 
-    cfg_set_foo("hello");
-    cfg_set_bar("world");
-    cfg_set_x(42);
-    cfg_set_y(57);
+    cfg_set_str(CfgFoo, "hello");
+    cfg_set_str(CfgBar, "world");
+    cfg_set_int(CfgX, 42);
+    cfg_set_int(CfgY, 57);
 
-    printf("Updated cfg: foo=[%s] bar=[%s] x=%d y=%d\n", cfg_get_foo(),
-           cfg_get_bar(), cfg_get_x(), cfg_get_y());
+    printf("Updated cfg: foo=[%s] bar=[%s] x=%d y=%d\n", cfg_get_str(CfgFoo),
+           cfg_get_str(CfgBar), cfg_get_int(CfgX), cfg_get_int(CfgY));
 
     View *v = view_new("Hello");
     printf("Initial title: %s\n", view_get_title(v));

@@ -2,19 +2,31 @@ use std::ffi::{c_char, CString};
 use std::sync::{LazyLock, RwLock};
 use util::{cstr, dyn_cstr};
 
+#[repr(C)]
+#[allow(dead_code)]
+pub enum CfgStrId {
+    CfgFoo,
+    CfgBar,
+}
+const NUM_STR_IDS: usize = CfgStrId::CfgBar as usize + 1;
+
+#[repr(C)]
+#[allow(dead_code)]
+pub enum CfgIntId {
+    CfgX,
+    CfgY,
+}
+const NUM_INT_IDS: usize = CfgIntId::CfgY as usize + 1;
+
 struct Cfg {
-    foo: CString,
-    bar: CString,
-    x: i32,
-    y: i32,
+    strs: [CString; NUM_STR_IDS],
+    ints: [i32; NUM_INT_IDS],
 }
 
 fn default_cfg() -> Cfg {
     Cfg {
-        foo: cstr(""),
-        bar: cstr(""),
-        x: 0,
-        y: 0,
+        strs: std::array::from_fn(|_| cstr("")),
+        ints: [0; NUM_INT_IDS],
     }
 }
 
@@ -23,66 +35,22 @@ fn default_cfg() -> Cfg {
 // is recursion, and in that case we want to panic rather than deadlock.
 static CFG: LazyLock<RwLock<Cfg>> = LazyLock::new(|| RwLock::new(default_cfg()));
 
-macro_rules! cfg_get_str {
-    ($key:ident) => {{
-        CFG.try_read().unwrap().$key.as_ptr()
-    }};
-}
-
-macro_rules! cfg_set_str {
-    ($key:ident, $val:expr) => {{
-        CFG.try_write().unwrap().$key = dyn_cstr($val);
-    }};
-}
-
-macro_rules! cfg_get_val {
-    ($key:ident) => {{
-        CFG.try_read().unwrap().$key
-    }};
-}
-
-macro_rules! cfg_set_val {
-    ($key:ident, $val:expr) => {{
-        CFG.try_write().unwrap().$key = $val;
-    }};
+#[no_mangle]
+pub extern "C" fn cfg_get_str(id: CfgStrId) -> *const c_char {
+    CFG.try_read().unwrap().strs[id as usize].as_ptr()
 }
 
 #[no_mangle]
-pub extern "C" fn cfg_get_foo() -> *const c_char {
-    cfg_get_str!(foo)
+pub extern "C" fn cfg_set_str(id: CfgStrId, val: *const c_char) {
+    CFG.try_write().unwrap().strs[id as usize] = dyn_cstr(val);
 }
 
 #[no_mangle]
-pub extern "C" fn cfg_set_foo(val: *const c_char) {
-    cfg_set_str!(foo, val);
+pub extern "C" fn cfg_get_int(id: CfgIntId) -> i32 {
+    CFG.try_read().unwrap().ints[id as usize]
 }
 
 #[no_mangle]
-pub extern "C" fn cfg_get_bar() -> *const c_char {
-    cfg_get_str!(bar)
-}
-
-#[no_mangle]
-pub extern "C" fn cfg_set_bar(val: *const c_char) {
-    cfg_set_str!(bar, val);
-}
-
-#[no_mangle]
-pub extern "C" fn cfg_get_x() -> i32 {
-    cfg_get_val!(x)
-}
-
-#[no_mangle]
-pub extern "C" fn cfg_set_x(val: i32) {
-    cfg_set_val!(x, val);
-}
-
-#[no_mangle]
-pub extern "C" fn cfg_get_y() -> i32 {
-    cfg_get_val!(y)
-}
-
-#[no_mangle]
-pub extern "C" fn cfg_set_y(val: i32) {
-    cfg_set_val!(y, val);
+pub extern "C" fn cfg_set_int(id: CfgIntId, val: i32) {
+    CFG.try_write().unwrap().ints[id as usize] = val;
 }
