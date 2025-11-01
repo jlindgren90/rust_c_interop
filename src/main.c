@@ -22,5 +22,7 @@ int main(void)
     printf("Updated title: %s\n", view_get_title(v));
 
     view_free(v);
+    printf("Title after free: %s\n", view_get_title(v));
+
     return 0;
 }

@@ -24,23 +24,23 @@ pub extern "C" fn view_new(title: *const c_char) -> ViewId {
     return id;
 }
 
-macro_rules! validate {
-    ($opt:expr) => {
-        $opt.expect("invalid/destroyed view")
-    };
-}
-
 #[no_mangle]
 pub extern "C" fn view_get_title(id: ViewId) -> *const c_char {
-    validate!(views().get(&id)).title.as_ptr()
+    static EMPTY: c_char = 0;
+    match views().get(&id) {
+        Some(view) => view.title.as_ptr(),
+        None => &EMPTY,
+    }
 }
 
 #[no_mangle]
 pub extern "C" fn view_set_title(id: ViewId, title: *const c_char) {
-    validate!(views_mut().get_mut(&id)).title = dyn_cstr(title);
+    if let Some(view) = views_mut().get_mut(&id) {
+        view.title = dyn_cstr(title);
+    }
 }
 
 #[no_mangle]
 pub extern "C" fn view_free(id: ViewId) {
-    drop(validate!(views_mut().remove(&id)));
+    views_mut().remove(&id);
 }
