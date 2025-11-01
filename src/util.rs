@@ -1,7 +1,7 @@
 use std::ffi::{c_char, CStr, CString};
 
 pub fn cstr(s: &str) -> CString {
-    return CString::new(s).unwrap();
+    return CString::new(s).expect("invalid string");
 }
 
 pub fn dyn_cstr(s: *const c_char) -> CString {
@@ -19,13 +19,17 @@ macro_rules! lazy_static {
         fn $read() -> std::sync::RwLockReadGuard<'static, $type> {
             // This is intended for single-threaded code. Using try_read()
             // so that we panic instead of deadlock in case of recursion.
-            $name.try_read().unwrap()
+            $name
+                .try_read()
+                .expect(&format!("invalid access to {}", stringify!($name)))
         }
 
         fn $write() -> std::sync::RwLockWriteGuard<'static, $type> {
             // This is intended for single-threaded code. Using try_write()
             // so that we panic instead of deadlock in case of recursion.
-            $name.try_write().unwrap()
+            $name
+                .try_write()
+                .expect(&format!("invalid access to {}", stringify!($name)))
         }
     };
 }

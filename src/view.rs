@@ -17,23 +17,30 @@ lazy_static!(VIEWS, HashMap<ViewId, View>, HashMap::new(), views, views_mut);
 #[no_mangle]
 pub extern "C" fn view_new(title: *const c_char) -> ViewId {
     let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
-    views_mut().insert(id, View {
+    let view = View {
         title: dyn_cstr(title),
-    });
+    };
+    views_mut().insert(id, view);
     return id;
+}
+
+macro_rules! validate {
+    ($opt:expr) => {
+        $opt.expect("invalid/destroyed view")
+    };
 }
 
 #[no_mangle]
 pub extern "C" fn view_get_title(id: ViewId) -> *const c_char {
-    views().get(&id).unwrap().title.as_ptr()
+    validate!(views().get(&id)).title.as_ptr()
 }
 
 #[no_mangle]
 pub extern "C" fn view_set_title(id: ViewId, title: *const c_char) {
-    views_mut().get_mut(&id).unwrap().title = dyn_cstr(title);
+    validate!(views_mut().get_mut(&id)).title = dyn_cstr(title);
 }
 
 #[no_mangle]
 pub extern "C" fn view_free(id: ViewId) {
-    drop(views_mut().remove(&id).unwrap());
+    drop(validate!(views_mut().remove(&id)));
 }
