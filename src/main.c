@@ -15,7 +15,7 @@ int main(void)
     printf("Updated cfg: foo=[%s] bar=[%s] x=%d y=%d\n", cfg_get_str(CfgFoo),
            cfg_get_str(CfgBar), cfg_get_int(CfgX), cfg_get_int(CfgY));
 
-    View *v = view_new("Hello");
+    ViewId v = view_new("Hello");
     printf("Initial title: %s\n", view_get_title(v));
 
     view_set_title(v, "World");
