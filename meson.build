@@ -13,8 +13,23 @@ foreach module : ['cfg', 'view']
     command: [
       'cbindgen',
       '@INPUT@',
-      '--lang', 'c',
-      '--output', '@OUTPUT@'
+      '-l', 'c',
+      '-o', '@OUTPUT@'
+    ],
+    build_by_default: true
+  )
+endforeach
+
+# generate Rust bindings for C modules
+bindings = []
+foreach module : ['view_impl']
+  bindings += custom_target(
+    input: 'src/' + module + '.h',
+    output: module + '.rs',
+    command: [
+      'bindgen',
+      '@INPUT@',
+      '-o', '@OUTPUT@'
     ],
     build_by_default: true
   )
@@ -22,7 +37,7 @@ endforeach
 
 rustlib = static_library(
   'rustlib',
-  'src/lib.rs',
+  ['src/lib.rs', bindings],
   rust_abi: 'c',
   install: false
 )
@@ -30,6 +45,7 @@ rustlib = static_library(
 executable(
   'main',
   'src/main.c',
+  'src/view_impl.c',
   include_directories: '.',
   link_with: rustlib
 )
