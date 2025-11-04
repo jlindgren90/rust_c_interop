@@ -1,6 +1,6 @@
 use lazy_static;
 use std::ffi::{c_char, CString};
-use util::{cstr, dyn_cstr};
+use util::dyn_cstr;
 
 #[repr(C)]
 #[allow(dead_code)]
@@ -18,19 +18,13 @@ pub enum CfgIntId {
 }
 const NUM_INT_IDS: usize = CfgIntId::CfgY as usize + 1;
 
+#[derive(Default)]
 struct Cfg {
     strs: [CString; NUM_STR_IDS],
     ints: [i32; NUM_INT_IDS],
 }
 
-fn default_cfg() -> Cfg {
-    Cfg {
-        strs: std::array::from_fn(|_| cstr("")),
-        ints: [0; NUM_INT_IDS],
-    }
-}
-
-lazy_static!(CFG, Cfg, default_cfg(), cfg, cfg_mut);
+lazy_static!(CFG, Cfg, Cfg::default(), cfg, cfg_mut);
 
 #[no_mangle]
 pub extern "C" fn cfg_get_str(id: CfgStrId) -> *const c_char {

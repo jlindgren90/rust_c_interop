@@ -3,35 +3,40 @@ include!("../build/view_impl.rs");
 use lazy_static;
 use std::collections::HashMap;
 use std::ffi::{c_char, CString};
-use std::sync::atomic::{AtomicPtr, AtomicU64, Ordering};
 use util::{cstr, dyn_cstr};
 
 pub struct View {
-    impl_: AtomicPtr<view_impl>,
+    impl_: *mut view_impl,
     title: CString,
 }
 
 pub type ViewId = u64;
 
-static NEXT_ID: AtomicU64 = AtomicU64::new(1);
+#[derive(Default)]
+pub struct Views {
+    by_id: HashMap<ViewId, View>,
+    max_id: ViewId,
+}
 
-lazy_static!(VIEWS, HashMap<ViewId, View>, HashMap::new(), views, views_mut);
+lazy_static!(VIEWS, Views, Views::default(), views, views_mut);
 
 #[no_mangle]
 pub extern "C" fn view_new(impl_: *mut view_impl) -> ViewId {
-    let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
+    let mut views = views_mut();
+    views.max_id += 1;
+    let id = views.max_id;
     let view = View {
-        impl_: impl_.into(),
+        impl_: impl_,
         title: cstr(""),
     };
-    views_mut().insert(id, view);
+    views.by_id.insert(id, view);
     return id;
 }
 
 #[no_mangle]
 pub extern "C" fn view_get_title(id: ViewId) -> *const c_char {
     static EMPTY: c_char = 0;
-    match views().get(&id) {
+    match views().by_id.get(&id) {
         Some(view) => view.title.as_ptr(),
         None => &EMPTY,
     }
@@ -39,16 +44,15 @@ pub extern "C" fn view_get_title(id: ViewId) -> *const c_char {
 
 #[no_mangle]
 pub extern "C" fn view_set_title(id: ViewId, title: *const c_char) {
-    if let Some(view) = views_mut().get_mut(&id) {
+    if let Some(view) = views_mut().by_id.get_mut(&id) {
         view.title = dyn_cstr(title);
-        let impl_ = view.impl_.load(Ordering::Relaxed);
         unsafe {
-            view_impl_set_title(impl_, title);
+            view_impl_set_title(view.impl_, title);
         }
     }
 }
 
 #[no_mangle]
 pub extern "C" fn view_free(id: ViewId) {
-    views_mut().remove(&id);
+    views_mut().by_id.remove(&id);
 }
