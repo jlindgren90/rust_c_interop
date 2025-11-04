@@ -1,15 +1,11 @@
 use std::ffi::{c_char, CStr, CString};
 
-pub fn cstr(s: &str) -> CString {
-    return CString::new(s).expect("invalid string");
-}
-
-pub fn dyn_cstr(s: *const c_char) -> CString {
+pub fn cstring(s: *const c_char) -> CString {
     if s.is_null() {
-        return cstr("");
-    }
-    unsafe {
-        return CStr::from_ptr(s).to_owned();
+        CString::default()
+    } else {
+        // SAFETY: requires valid C string
+        unsafe { CStr::from_ptr(s).to_owned() }
     }
 }
 

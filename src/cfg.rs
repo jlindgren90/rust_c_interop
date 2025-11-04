@@ -1,6 +1,6 @@
 use lazy_static;
 use std::ffi::{c_char, CString};
-use util::dyn_cstr;
+use util::cstring;
 
 #[repr(C)]
 #[allow(dead_code)]
@@ -33,7 +33,7 @@ pub extern "C" fn cfg_get_str(id: CfgStrId) -> *const c_char {
 
 #[no_mangle]
 pub extern "C" fn cfg_set_str(id: CfgStrId, val: *const c_char) {
-    cfg_mut().strs[id as usize] = dyn_cstr(val);
+    cfg_mut().strs[id as usize] = cstring(val);
 }
 
 #[no_mangle]

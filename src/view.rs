@@ -3,7 +3,7 @@ include!("../build/view_impl.rs");
 use lazy_static;
 use std::collections::HashMap;
 use std::ffi::{c_char, CString};
-use util::{cstr, dyn_cstr};
+use util::cstring;
 
 pub struct View {
     impl_: *mut view_impl,
@@ -27,7 +27,7 @@ pub extern "C" fn view_new(impl_: *mut view_impl) -> ViewId {
     let id = views.max_id;
     let view = View {
         impl_: impl_,
-        title: cstr(""),
+        title: CString::default(),
     };
     views.by_id.insert(id, view);
     return id;
@@ -45,7 +45,7 @@ pub extern "C" fn view_get_title(id: ViewId) -> *const c_char {
 #[no_mangle]
 pub extern "C" fn view_set_title(id: ViewId, title: *const c_char) {
     if let Some(view) = views_mut().by_id.get_mut(&id) {
-        view.title = dyn_cstr(title);
+        view.title = cstring(title);
         unsafe {
             view_impl_set_title(view.impl_, title);
         }
